@@ -1,0 +1,14 @@
+{
+  "name": "all-downloader",
+  "version": "1.7.1",
+  "description": "All Downloader - IDM-style downloader (YouTube, Rapidgator, any file, multi-link)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup": "node scripts/setup-bins.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "uuid": "^11.1.0"
+  }
+}

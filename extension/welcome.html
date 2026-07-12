@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>All Downloader — Allow Extension</title>
+  <style>
+    body {
+      margin: 0; font-family: Segoe UI, Arial, sans-serif;
+      background: #070b14; color: #eef3fb;
+      display: flex; min-height: 100vh; align-items: center; justify-content: center;
+    }
+    .box {
+      width: min(520px, 92vw); background: #101826; border: 1px solid #243047;
+      border-radius: 18px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; color: #fda4af; }
+    p { color: #94a3b8; line-height: 1.5; }
+    ol { color: #cbd5e1; line-height: 1.55; }
+    button {
+      border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 800;
+      background: linear-gradient(135deg, #e11d48, #9f1239); color: #fff; cursor: pointer;
+      width: 100%; margin-top: 8px; font-size: 15px;
+    }
+    .ghost { background: #1e293b; margin-top: 10px; }
+    .ok { color: #4ade80; font-weight: 700; margin-top: 10px; }
+    #st { margin-top: 12px; color: #fda4af; font-weight: 600; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Allow All Downloader</h1>
+    <p>A browser popup should appear asking to <b>Allow</b> permissions. Click <b>Allow</b>.</p>
+    <ol>
+      <li>If the popup is already open → click <b>Allow</b></li>
+      <li>If not → click the red button below</li>
+      <li>Also click <b>Enable</b> on chrome://extensions if shown</li>
+    </ol>
+    <div id="st">Preparing Allow popup…</div>
+    <button id="allow" type="button">Show Allow popup again</button>
+    <button id="ext" class="ghost" type="button">Open Extensions page</button>
+    <button id="app" class="ghost" type="button">Open All Downloader app</button>
+  </div>
+  <script src="welcome.js"></script>
+</body>
+</html>

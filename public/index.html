@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All Downloader</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="setup-gate" class="setup-gate hidden">
+    <div class="setup-box">
+      <h1>Welcome to All Downloader</h1>
+      <p class="hint">Normal download apps save files in your <b>Downloads</b> folder — not hidden AppData.</p>
+
+      <label>App location (install folder)</label>
+      <div class="row">
+        <input id="setup-app" type="text" readonly />
+        <button type="button" class="ghost" id="setup-open-app">Open</button>
+      </div>
+
+      <label class="mt">Download folder (where videos &amp; files are saved)</label>
+      <div class="row">
+        <input id="setup-dir" type="text" placeholder="C:\Users\...\Downloads\AllDownloader" />
+        <button type="button" class="ghost" id="setup-browse">Browse…</button>
+      </div>
+      <p class="hint">Recommended: <code id="setup-default">Downloads\AllDownloader</code></p>
+
+      <label class="checkline">
+        <input type="checkbox" id="setup-sort" checked />
+        Auto-organize into Video / Music / Archives folders
+      </label>
+
+      <div class="row mt">
+        <button type="button" id="setup-save">Save and Continue</button>
+      </div>
+      <div id="setup-msg"></div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="top">
+      <div>
+        <div class="brand">All Downloader</div>
+        <div class="sub">Professional download manager · <span id="conn">16</span> connections</div>
+      </div>
+      <nav class="tabs">
+        <button type="button" class="tab on" data-tab="home">Downloads</button>
+        <button type="button" class="tab" data-tab="settings">Settings</button>
+      </nav>
+    </header>
+
+    <div id="view-home">
+      <section class="card">
+        <label>Paste link(s) — YouTube, Rapidgator, ZIP/MP4, or multiple lines</label>
+        <textarea id="url" rows="4" placeholder="https://www.youtube.com/watch?v=...&#10;https://rapidgator.net/file/...&#10;https://example.com/file.zip"></textarea>
+        <div class="row mt">
+          <button id="go">Download</button>
+          <button class="ghost" id="folder">Open folder</button>
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="playlist" />
+          Download full YouTube playlist
+        </label>
+        <label class="mt">Format (video sites)</label>
+        <select id="fmt">
+          <option value="bv*[height<=1080]+ba/b">MP4 — 1080p</option>
+          <option value="bv*[height<=720]+ba/b">MP4 — 720p</option>
+          <option value="bv*+ba/b">MP4 — Best</option>
+          <option value="bestaudio" data-mp3="1">MP3 — Best Audio</option>
+          <option value="bestaudio[abr<=192]" data-mp3="1">MP3 — 192 kbps</option>
+        </select>
+        <div id="msg"></div>
+      </section>
+
+      <section class="card" id="active-card">
+        <div class="row between">
+          <h2>Active downloads <span id="active-count" class="badge-live"></span></h2>
+        </div>
+        <div class="pathline">Folder: <code id="dlpath">...</code></div>
+        <div id="live-banner" class="live-banner hidden"></div>
+        <div id="active"></div>
+      </section>
+
+    <section class="card">
+      <div class="row between">
+        <h2>History</h2>
+        <button type="button" class="ghost" id="clear-errors">Clear errors</button>
+      </div>
+      <div id="history"></div>
+    </section>
+    </div>
+
+    <div id="view-settings" class="hidden">
+      <section class="card settings-hero">
+        <h2>Settings</h2>
+        <p class="hint">Connections, download folder, and auto-organize options</p>
+      </section>
+
+      <section class="card">
+        <label>Parallel connections / links (1–32)</label>
+        <div class="row">
+          <input type="range" id="set-conn" min="1" max="32" value="16" />
+          <strong id="set-conn-val" class="conn-badge">16</strong>
+        </div>
+        <p class="hint">More connections usually mean faster downloads (IDM-style). Default: 16.</p>
+      </section>
+
+      <section class="card">
+        <label>App location (install folder)</label>
+        <div class="row">
+          <input id="set-app" type="text" readonly />
+          <button type="button" class="ghost" id="set-open-app">Open</button>
+        </div>
+        <p class="hint">This is where All Downloader is installed. Settings/extension helpers may use AppData — your <b>downloads</b> stay in the folder below.</p>
+      </section>
+
+      <section class="card">
+        <label>Download folder location</label>
+        <div class="row">
+          <input id="set-dir" type="text" placeholder="C:\Users\You\Downloads\AllDownloader" />
+          <button type="button" class="ghost" id="set-browse">Browse…</button>
+        </div>
+        <p class="hint">All downloads will be saved here (visible folder — not AppData).</p>
+      </section>
+
+      <section class="card">
+        <label class="checkline">
+          <input type="checkbox" id="set-sort" checked />
+          Auto sub-folders (organize by type)
+        </label>
+        <div class="cat-grid" id="cat-grid">
+          <label class="checkline"><input type="checkbox" data-cat="Video" checked /> Video</label>
+          <label class="checkline"><input type="checkbox" data-cat="Music" checked /> Music</label>
+          <label class="checkline"><input type="checkbox" data-cat="Documents" checked /> Documents</label>
+          <label class="checkline"><input type="checkbox" data-cat="Archives" checked /> Archives (ZIP/RAR)</label>
+          <label class="checkline"><input type="checkbox" data-cat="Programs" checked /> Programs (EXE)</label>
+          <label class="checkline"><input type="checkbox" data-cat="Other" checked /> Other</label>
+        </div>
+        <p class="hint">Example: <code>Downloads\Video\</code>, <code>Downloads\Archives\</code>, <code>Downloads\Music\</code></p>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <button type="button" id="set-save">Save settings</button>
+          <button type="button" class="ghost" id="set-open">Open download folder</button>
+        </div>
+        <div id="set-msg"></div>
+      </section>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+ALL DOWNLOADER v1.6 — USER GUIDE (English)
+==========================================
+
+INSTALL (any new PC)
+--------------------
+1. Run AllDownloader-Setup.exe (allow Admin if asked)
+2. Wait until setup finishes (Node.js only if missing)
+3. Desktop will get folder: SELECT-THIS-AllDownloader-Extension
+4. Also desktop shortcut: Load All Downloader Extension
+
+
+LOAD EXTENSION (required once per PC / after reinstall)
+-------------------------------------------------------
+IMPORTANT: Select the folder that CONTAINS manifest.json
+Do NOT select the "icons" subfolder.
+
+1. Open chrome://extensions  (or Edge/Opera extensions page)
+2. Turn Developer mode ON
+3. Click Load unpacked
+4. Select Desktop folder:
+     SELECT-THIS-AllDownloader-Extension
+5. You must see card: All Downloader = Enabled
+6. Keep Developer mode ON
+
+
+IF LOAD FAILS
+-------------
+Error "Manifest file is missing" means wrong folder was selected
+(usually the icons folder). Go UP one level and select the parent folder.
+
+
+AFTER UNINSTALL + REINSTALL
+---------------------------
+Uninstall removes:
+  - Program Files\AllDownloader
+  - LocalAppData\AllDownloader
+  - Desktop SELECT-THIS-AllDownloader-Extension
+
+Then run AllDownloader-Setup.exe again.
+Run "Load All Downloader Extension" and Load unpacked again.
+
+
+USE
+---
+1. Start All Downloader (desktop / Start Menu)
+2. Open YouTube in Chrome/Edge/Opera
+3. Click DOWNLOAD bar → choose format
+
+
+Panel: http://127.0.0.1:9460/

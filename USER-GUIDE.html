@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>All Downloader User Guide</title>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #101826; --line: #243047; --text: #eef3fb;
+      --muted: #94a3b8; --accent: #fda4af; --ok: #4ade80; --btn: #e11d48;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; color: var(--text); line-height: 1.55;
+      background:
+        radial-gradient(900px 400px at 10% -10%, rgba(225, 29, 72, 0.18), transparent 60%),
+        radial-gradient(700px 360px at 100% 0%, rgba(56, 189, 248, 0.12), transparent 55%),
+        var(--bg);
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 36px 20px 64px; }
+    header, section {
+      border: 1px solid var(--line); background: var(--panel); border-radius: 16px;
+      padding: 22px; margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 8px; font-size: 30px; color: var(--accent); }
+    h2 { margin: 0 0 10px; font-size: 18px; color: #fff; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    h3 { margin: 16px 0 6px; font-size: 15px; color: var(--accent); }
+    .sub, p, li { color: #cbd5e1; }
+    .badge {
+      display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px;
+      background: rgba(74, 222, 128, 0.12); color: var(--ok); font-size: 13px; font-weight: 700;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    nav a {
+      color: #cbd5e1; text-decoration: none; border: 1px solid var(--line); background: #0d1524;
+      padding: 8px 12px; border-radius: 999px; font-size: 13px;
+    }
+    code, .path {
+      font-family: Consolas, "Courier New", monospace; background: #0a1220; border: 1px solid #1e2a40;
+      color: var(--accent); padding: 1px 6px; border-radius: 6px; font-size: 0.92em;
+    }
+    .tip { background: #0d1a12; border: 1px solid #1f3a2a; color: #bbf7d0; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .warn { background: #1a1210; border: 1px solid #3a241f; color: #fecaca; border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .stepbox { background: #0d1524; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 10px 0; }
+    .stepbox strong { color: #fff; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 13px; text-align: center; }
+    a.app { color: #7dd3fc; }
+    ol, ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>All Downloader User Guide</h1>
+      <p class="sub">English guide for installing and using All Downloader on any Windows PC.</p>
+      <div class="badge">Version 1.6 · Chrome · Edge · Opera · Reinstall-safe</div>
+    </header>
+
+    <nav>
+      <a href="#install">Install</a>
+      <a href="#allow">Allow extension</a>
+      <a href="#manual">Manual install</a>
+      <a href="#use">How to use</a>
+      <a href="#settings">Settings</a>
+      <a href="#troubleshoot">Troubleshooting</a>
+      <a href="#uninstall">Uninstall</a>
+    </nav>
+
+    <section id="install">
+      <h2>1. Install (new PC)</h2>
+      <ol>
+        <li>Run <code>AllDownloader-Setup.exe</code>.</li>
+        <li>Allow Administrator permission when Windows asks (needed for Node.js).</li>
+        <li>After install, Desktop gets folder <code>SELECT-THIS-AllDownloader-Extension</code>.</li>
+        <li>Use desktop shortcut <b>Load All Downloader Extension</b> if needed.</li>
+      </ol>
+      <div class="tip">
+        You do <b>not</b> need a separate Node.js install. ffmpeg / yt-dlp are already inside the EXE.
+      </div>
+    </section>
+
+    <section id="allow">
+      <h2>2. Allow the extension (normal Chrome / Edge / Opera)</h2>
+      <p>All Downloader works like IDM: use your <b>normal</b> browser. No special “All Downloader Chrome” shortcut is needed.</p>
+      <ol>
+        <li>Open <b>Chrome</b>, <b>Edge</b>, or <b>Opera</b> as usual (desktop / taskbar icon).</li>
+        <li>On first open after install, if you see <b>Allow</b> / <b>Enable</b> / developer extension popup → click <b>Allow</b>.</li>
+        <li>Go to YouTube — a red <b>DOWNLOAD</b> bar appears above the video info (like IDM).</li>
+        <li>Click the bar → choose MP4 / MP3 format instantly.</li>
+      </ol>
+      <div class="warn">
+        If you skip Allow, the download bar will not appear. You can re-run <b>Install Browsers Extension</b> from the Start Menu, or follow Manual install below.
+      </div>
+    </section>
+
+    <section id="manual">
+      <h2>3. Manual install (if Allow never appears)</h2>
+      <p>Do this once per browser. Keep Developer Mode ON afterward.</p>
+
+      <h3>Chrome</h3>
+      <div class="stepbox">
+        <ol>
+          <li>Open Chrome and go to <code>chrome://extensions</code></li>
+          <li>Turn <b>Developer mode</b> ON (top-right switch).</li>
+          <li>Click <b>Load unpacked</b>.</li>
+          <li>Select <b>this Desktop folder</b> (must show <code>manifest.json</code>):
+            <br><span class="path">SELECT-THIS-AllDownloader-Extension</span>
+            <br><span class="bad">Do NOT select the icons subfolder</span>
+            <br>Or: <span class="path">%LOCALAPPDATA%\AllDownloader\extension</span>
+          </li>
+          <li>Confirm <b>All Downloader</b> appears and is Enabled.</li>
+          <li>If Chrome shows “Disable developer mode extensions”, click <b>Cancel</b> / keep enabled.</li>
+        </ol>
+      </div>
+
+      <h3>Microsoft Edge</h3>
+      <div class="stepbox">
+        <ol>
+          <li>Open Edge → <code>edge://extensions</code></li>
+          <li>Turn <b>Developer mode</b> ON.</li>
+          <li>Click <b>Load unpacked</b>.</li>
+          <li>Select folder: <span class="path">C:\Program Files\AllDownloader\extension</span></li>
+          <li>Enable <b>All Downloader</b>.</li>
+        </ol>
+      </div>
+
+      <h3>Opera</h3>
+      <div class="stepbox">
+        <ol>
+          <li>Open Opera → <code>opera://extensions</code></li>
+          <li>Turn <b>Developer mode</b> ON.</li>
+          <li>Click <b>Load unpacked</b>.</li>
+          <li>Select folder: <span class="path">C:\Program Files\AllDownloader\extension</span></li>
+          <li>Enable <b>All Downloader</b>.</li>
+        </ol>
+      </div>
+
+      <div class="tip">
+        Easiest path for Load unpacked:<br>
+        <span class="path">C:\Program Files\AllDownloader\extension</span><br>
+        Tip: In the folder picker, paste that path in the address bar and press Enter, then click Select Folder.
+      </div>
+    </section>
+
+    <section id="use">
+      <h2>4. How to use</h2>
+      <h3>Start the app</h3>
+      <ul>
+        <li>Desktop icon <b>All Downloader</b>, or Start Menu → <b>All Downloader</b></li>
+        <li>Panel: <a class="app" href="http://127.0.0.1:9460/">http://127.0.0.1:9460/</a></li>
+      </ul>
+      <h3>YouTube / video sites</h3>
+      <ol>
+        <li>Open the site in normal Chrome / Edge / Opera.</li>
+        <li>Click the red <b>DOWNLOAD</b> bar above the video.</li>
+        <li>Pick format (MP4 1080p / 720p / Best, or MP3) — list opens instantly.</li>
+        <li>Watch progress in the All Downloader panel / tray.</li>
+      </ol>
+      <h3>Any file / multi-links</h3>
+      <ol>
+        <li>Open the All Downloader panel.</li>
+        <li>Paste one or more links → Download.</li>
+      </ol>
+    </section>
+
+    <section id="settings">
+      <h2>5. Settings</h2>
+      <ul>
+        <li><b>Download folder</b></li>
+        <li><b>Connections</b> (parallel)</li>
+        <li><b>Auto folders</b> (Video / Music / Archives…)</li>
+      </ul>
+      <p>Default install folder: <span class="path">C:\Program Files\AllDownloader</span></p>
+    </section>
+
+    <section id="troubleshoot">
+      <h2>6. Troubleshooting</h2>
+      <h3>No DOWNLOAD bar</h3>
+      <ul>
+        <li>Start All Downloader (panel must be running).</li>
+        <li>Click Allow, or use Manual install (section 3).</li>
+        <li>Refresh the YouTube page (F5).</li>
+        <li>Run Start Menu → <b>Install Browsers Extension</b>.</li>
+      </ul>
+      <h3>App does not start</h3>
+      <ul>
+        <li>Run <code>AllDownloader-Setup.exe</code> again.</li>
+        <li>Or run <code>SETUP.bat</code> then <code>START.bat</code> in the install folder.</li>
+      </ul>
+      <h3>Downloads fail</h3>
+      <ul>
+        <li>Check internet.</li>
+        <li>Run <code>UPDATE-YTDLP.bat</code> then <code>RESTART.bat</code>.</li>
+      </ul>
+    </section>
+
+    <section id="uninstall">
+      <h2>7. Uninstall</h2>
+      <ol>
+        <li>Windows Settings → Apps → <b>All Downloader</b> → Uninstall.</li>
+        <li>Optional: remove the extension from <code>chrome://extensions</code> / <code>edge://extensions</code>.</li>
+      </ol>
+      <p>Node.js stays installed (other apps may use it).</p>
+    </section>
+
+    <footer>
+      All Downloader User Guide · Panel:
+      <a class="app" href="http://127.0.0.1:9460/">http://127.0.0.1:9460/</a>
+    </footer>
+  </div>
+</body>
+</html>
