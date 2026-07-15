@@ -1,0 +1,46 @@
+All Downloader — Browser Extension
+==================================
+
+IMPORTANT
+---------
+Chrome / Edge / Opera NEVER auto-Allow extensions.
+You must click Allow / Load unpacked yourself. This is browser security — no software can skip it.
+
+
+EASIEST WAY
+-----------
+1. Unzip AllDownloader-Extension.zip anywhere (Desktop is fine).
+2. Double-click INSTALL-EXTENSION.bat
+3. Browser extensions page opens + folder opens.
+4. Turn ON "Developer mode" (top right).
+5. Click "Load unpacked".
+6. Select the folder named: AllDownloader-Extension
+   (must contain manifest.json — do NOT open the icons subfolder).
+7. If Chrome asks Allow / Enable → click Allow.
+
+
+CHROME
+------
+chrome://extensions  →  Developer mode ON  →  Load unpacked  →  AllDownloader-Extension
+
+
+EDGE
+----
+edge://extensions  →  Developer mode ON  →  Load unpacked  →  AllDownloader-Extension
+
+
+OPERA
+-----
+opera://extensions  →  Developer mode ON  →  Load unpacked  →  AllDownloader-Extension
+
+
+AFTER INSTALL
+-------------
+1. Start All Downloader app (panel at http://127.0.0.1:9460/).
+2. Keep Developer mode ON so the extension stays after browser restart.
+
+
+ONE-CLICK STORE (optional later)
+--------------------------------
+Publishing on Chrome Web Store / Edge Add-ons gives "Add to Chrome" with one permission screen.
+Sideloaded ZIP cannot auto-install or auto-Allow.

@@ -9,9 +9,24 @@ if exist "%LocalAppData%\Programs\node\node.exe" set "PATH=%LocalAppData%\Progra
 
 where node >nul 2>&1
 if errorlevel 1 (
-  echo Node.js missing. Run All Downloader-Setup.exe again, or install Node.js LTS.
-  pause
-  exit /b 1
+  echo Node.js not found — installing from bundled MSI...
+  set "NODEMSI=%~dp0installer\redistrib\node-v24.18.0-x64.msi"
+  if not exist "%NODEMSI%" (
+    echo ERROR: Bundled Node MSI missing: %NODEMSI%
+    echo Install AllDownloader-Setup.exe v1.8+ again.
+    pause
+    exit /b 1
+  )
+  msiexec /i "%NODEMSI%" /qn /norestart ACCEPTLICENSE=yes
+  if exist "%ProgramFiles%\nodejs\node.exe" set "PATH=%ProgramFiles%\nodejs;%PATH%"
+  if exist "%ProgramFiles(x86)%\nodejs\node.exe" set "PATH=%ProgramFiles(x86)%\nodejs;%PATH%"
+  where node >nul 2>&1
+  if errorlevel 1 (
+    echo Node install finished but node.exe not on PATH yet.
+    echo Reboot once, then run All Downloader again.
+    pause
+    exit /b 1
+  )
 )
 
 if not exist "node_modules\express" (

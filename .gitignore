@@ -1,37 +1,46 @@
-# Dependencies / build
+# dependencies
 node_modules/
+.npm/
+ECHO is off.
+# build outputs
 dist/
-downloads/
-bin/ffmpeg.exe
-bin/ffmpeg.zip
-bin/ffmpeg-tmp/
-bin/yt-dlp.exe
-*.log
+dist-ext/
+out/
+release/
+*.exe
 *.msi
-
-# Local / runtime data
+*.crx
+*.zip
+ECHO is off.
+# caches / logs
+.cache/
+.tmp/
+tmp/
+temp/
+*.log
+ECHO is off.
+# runtime / secrets
 data/
-*.ps1.bak
-
-# Installer redistrib (huge Node MSI — download separately)
-installer/redistrib/
-installer/*.msi
-
-# OS / editor
-.DS_Store
-Thumbs.db
-Desktop.ini
-.vscode/
-.idea/
-*.swp
-*~
-
-# Secrets / local only
+downloads/
+Downloads/
 .env
 .env.*
-*.key
-rarreg.key
-
-# Temp / copies
-SELECT-THIS-*/
-AllDownloader-extension/
+*.pem
+scripts/extension.pem
+ECHO is off.
+# OS / IDE
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+ECHO is off.
+# large binaries
+bin/*.exe
+bin/*.zip
+bin/ffmpeg*
+bin/yt-dlp*
+installer/redistrib/*.msi
+installer/redistrib/*.exe
+**/win-unpacked/
+**/app.asar

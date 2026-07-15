@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "All Downloader",
-  "version": "1.7.0",
+  "version": "1.8.1",
   "description": "All Downloader — IDM-style downloads (YouTube, Rapidgator, any file)",
   "permissions": [
     "storage",
@@ -29,6 +29,10 @@
         "*://youtu.be/*",
         "*://*.vimeo.com/*",
         "*://*.dailymotion.com/*",
+        "*://dailymotion.com/*",
+        "*://www.dailymotion.com/*",
+        "*://dai.ly/*",
+        "*://www.dai.ly/*",
         "*://*.tiktok.com/*"
       ],
       "js": ["content.js"],

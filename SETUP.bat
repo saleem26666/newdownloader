@@ -11,11 +11,19 @@ if exist "%LocalAppData%\Programs\node\node.exe" set "PATH=%LocalAppData%\Progra
 
 where node >nul 2>&1
 if errorlevel 1 (
-  echo Node.js required. Install from https://nodejs.org
-  if "%SILENT%"=="0" (
-    start https://nodejs.org
-    pause
+  echo Node.js missing — installing from bundled MSI...
+  set "NODEMSI=%~dp0installer\redistrib\node-v24.18.0-x64.msi"
+  if exist "%NODEMSI%" (
+    msiexec /i "%NODEMSI%" /qn /norestart ACCEPTLICENSE=yes
+    if exist "%ProgramFiles%\nodejs\node.exe" set "PATH=%ProgramFiles%\nodejs;%PATH%"
+    if exist "%ProgramFiles(x86)%\nodejs\node.exe" set "PATH=%ProgramFiles(x86)%\nodejs;%PATH%"
   )
+)
+where node >nul 2>&1
+if errorlevel 1 (
+  echo Node.js required. Bundled MSI not found or install failed.
+  echo Re-run AllDownloader-Setup.exe v1.8+ as Administrator.
+  if "%SILENT%"=="0" pause
   exit /b 1
 )
 

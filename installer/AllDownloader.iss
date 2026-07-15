@@ -1,13 +1,13 @@
 ; All Downloader all-in-one installer (Inno Setup 6) — portable / reinstall-safe
 #define MyAppName "All Downloader"
-#define MyAppVersion "1.7.1"
+#define MyAppVersion "1.8.0"
 #define MyAppPublisher "All Downloader"
 #define MyAppURL "http://127.0.0.1:9460"
 #define MyAppExeName "START.bat"
 #define NodeMsi "node-v24.18.0-x64.msi"
 
 [Setup]
-AppId={{A7C3E9F1-4B2D-4E8A-9C11-ALLDL1710}
+AppId={{A7C3E9F1-4B2D-4E8A-9C11-ALLDL1800}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -30,10 +30,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 UsedUserAreasWarning=no
 InfoBeforeFile=..\USER-GUIDE.txt
-VersionInfoVersion=1.7.1.0
+VersionInfoVersion=1.8.0.0
 VersionInfoProductName=All Downloader
 VersionInfoCompany=All Downloader
-VersionInfoDescription=All Downloader Setup
+VersionInfoDescription=All Downloader Setup (includes Node.js)
 VersionInfoCopyright=All Downloader
 AppMutex=AllDownloaderSetup
 
@@ -41,14 +41,17 @@ AppMutex=AllDownloaderSetup
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
-WelcomeLabel2=This will install All Downloader on your PC.%n%n- Node.js (auto if missing)%n- ffmpeg / yt-dlp pre-bundled%n- First setup asks for your DOWNLOAD folder (Downloads\AllDownloader — not hidden AppData)%n- Extension for Chrome/Edge/Opera%n- One EXE for any Windows PC
+WelcomeLabel2=This will install All Downloader on your PC.%n%n- Node.js LTS bundled inside this EXE (auto-install if missing)%n- ffmpeg / yt-dlp pre-bundled%n- First setup asks for your DOWNLOAD folder%n- Extension for Chrome/Edge/Opera%n- Works on a clean PC without Node pre-installed
 InfoBeforeLabel=Please read the All Downloader User Guide before continuing:
 
 [Tasks]
 Name: "desktopicon"; Description: "Create desktop shortcuts"; GroupDescription: "Additional icons:"; Flags: checkedonce
 
 [Files]
-Source: "redistrib\{#NodeMsi}"; DestDir: "{tmp}"; Flags: deleteafterinstall
+; Node.js MSI — dontcopy so PrepareToInstall can ExtractTemporaryFile BEFORE app copy
+Source: "redistrib\{#NodeMsi}"; Flags: dontcopy nocompression
+; Also keep a permanent copy inside the app for repair / START.bat fallback
+Source: "redistrib\{#NodeMsi}"; DestDir: "{app}\installer\redistrib"; Flags: ignoreversion
 Source: "app.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\USER-GUIDE.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\USER-GUIDE.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -68,7 +71,6 @@ Name: "{autodesktop}\All Downloader"; Filename: "{app}\START.bat"; WorkingDir: "
 Name: "{autodesktop}\Load All Downloader Extension"; Filename: "{app}\LOAD-EXTENSION.bat"; WorkingDir: "{app}"; IconFilename: "{app}\app.ico"; Tasks: desktopicon
 
 [Run]
-; Always prepare engine + extension folders (safe on reinstall)
 Filename: "{app}\SETUP.bat"; Parameters: "/silent"; StatusMsg: "Preparing engine (pre-bundled)..."; Flags: runascurrentuser waituntilterminated
 Filename: "powershell.exe"; Parameters: "-NoProfile -STA -ExecutionPolicy Bypass -File ""{app}\scripts\first-run-setup.ps1"" -AppRoot ""{app}"""; StatusMsg: "Choose download folder (first setup)..."; Flags: runascurrentuser waituntilterminated
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\install-browsers.ps1"" -InstallDir ""{app}"" -LaunchBrowsers"; StatusMsg: "Preparing browser extension folders..."; Flags: runascurrentuser waituntilterminated
@@ -80,6 +82,7 @@ Filename: "{app}\START.bat"; Description: "Start All Downloader now"; Flags: now
 Type: filesandordirs; Name: "{app}\node_modules"
 Type: filesandordirs; Name: "{app}\bin"
 Type: filesandordirs; Name: "{app}\data"
+Type: filesandordirs; Name: "{app}\installer"
 Type: filesandordirs; Name: "{localappdata}\AllDownloader"
 Type: filesandordirs; Name: "{userdesktop}\SELECT-THIS-AllDownloader-Extension"
 Type: files; Name: "{userdesktop}\All Downloader Extension Folder.lnk"
@@ -116,22 +119,26 @@ function InstallNodeJs(): Boolean;
 var
   MsiPath: String;
 begin
+  { CRITICAL: PrepareToInstall runs BEFORE Files are copied.
+    Use ExtractTemporaryFile with dontcopy flag. Looking only at tmp DestDir is TOO LATE. }
+  ExtractTemporaryFile('{#NodeMsi}');
   MsiPath := ExpandConstant('{tmp}\{#NodeMsi}');
   if not FileExists(MsiPath) then
   begin
-    MsgBox('Node.js installer missing from setup package.', mbError, MB_OK);
+    MsgBox('Node.js installer missing from setup package (' + MsiPath + ').' + #13#10 +
+      'Please re-download AllDownloader-Setup.exe (v1.8+).', mbError, MB_OK);
     Result := False;
     Exit;
   end;
 
-  WizardForm.StatusLabel.Caption := 'Installing Node.js (one-time)...';
+  WizardForm.StatusLabel.Caption := 'Installing Node.js LTS (bundled — one time)...';
   WizardForm.ProgressGauge.Style := npbstMarquee;
 
   if not Exec('msiexec.exe',
     '/i "' + MsiPath + '" /qn /norestart ACCEPTLICENSE=yes',
     '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
   begin
-    MsgBox('Could not start Node.js installer.', mbError, MB_OK);
+    MsgBox('Could not start Node.js installer (msiexec).', mbError, MB_OK);
     Result := False;
     Exit;
   end;
@@ -141,15 +148,15 @@ begin
   if (ResultCode <> 0) and (ResultCode <> 3010) then
   begin
     MsgBox('Node.js install failed (code ' + IntToStr(ResultCode) + ').' + #13#10 +
-      'Try installing Node.js LTS manually, then run AllDownloader-Setup again.',
+      'Try running installer\redistrib\{#NodeMsi} from the install folder as Administrator.',
       mbError, MB_OK);
     Result := False;
     Exit;
   end;
 
-  Result := NodeInstalled();
-  if not Result then
-    MsgBox('Node.js was installed but node.exe was not found yet. Restart Windows, then run All Downloader from the Start Menu.', mbInformation, MB_OK);
+  Result := True;
+  if not NodeInstalled() then
+    MsgBox('Node.js MSI finished. If All Downloader will not start, reboot once, then open it from the Start Menu.', mbInformation, MB_OK);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -159,7 +166,7 @@ begin
   if not NodeInstalled() then
   begin
     if not InstallNodeJs() then
-      Result := 'Node.js is required and could not be installed automatically.';
+      Result := 'Node.js is required and could not be installed from the bundled MSI.';
   end;
 end;
 

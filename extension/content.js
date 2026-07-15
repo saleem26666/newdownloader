@@ -1,9 +1,17 @@
 (function () {
-  if (window.__allDownloader) return;
+  // Re-injection (background executeScript) should refresh the bar, not bail forever
+  if (window.__allDownloaderEnsure) {
+    try {
+      window.__allDownloaderEnsure();
+    } catch {}
+    return;
+  }
   window.__allDownloader = true;
 
-  const SITES = /youtube\.com\/watch|youtu\.be\/|vimeo\.com\/|dailymotion\.com\/|tiktok\.com\//i;
+  const SITES =
+    /youtube\.com\/watch|youtu\.be\/|vimeo\.com\/|dailymotion\.com\/(?:video|embed|playlist)|dai\.ly\/|tiktok\.com\//i;
   const IS_YT = /youtube\.com|youtu\.be/i;
+  const IS_DM = /dailymotion\.com|dai\.ly/i;
 
   // Instant presets (no wait for yt-dlp) — same as server PRESETS
   const PRESETS = [
@@ -44,7 +52,7 @@
         if (!chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
           return reject(
             new Error(
-              "Extension is not loaded. Open chrome://extensions → Developer mode ON → Load unpacked → select folder C:\\Users\\hp\\AppData\\Local\\AllDownloader\\extension → then press F5 on this page."
+              "Extension is not loaded. Open chrome://extensions → Developer mode ON → Load unpacked → select the AllDownloader-Extension folder → then press F5."
             )
           );
         }
@@ -172,6 +180,66 @@
     );
   }
 
+  function findDmAnchor() {
+    return (
+      document.querySelector('[class*="VideoInfo"]') ||
+      document.querySelector('[class*="video_info"]') ||
+      document.querySelector('[data-testid="video-info"]') ||
+      document.querySelector("main h1")?.closest("section, article, div") ||
+      document.querySelector("#player-wrapper") ||
+      document.querySelector('[class*="Player__container"]') ||
+      document.querySelector('[class*="player_container"]') ||
+      document.querySelector('div[class*="Player"]') ||
+      document.querySelector("#video_container") ||
+      document.querySelector("dailymotion-player") ||
+      document.querySelector("main")
+    );
+  }
+
+  function makeDownloadBar() {
+    const bar = document.createElement("div");
+    bar.id = "ad-bar";
+    bar.innerHTML = `<button type="button" id="ad-bar-btn" style="
+      border:0;cursor:pointer;width:100%;padding:10px 14px;font-weight:800;font-size:14px;
+      font-family:Segoe UI,Arial,sans-serif;color:#fff;
+      background:linear-gradient(90deg,#e11d48,#be123c);border-radius:10px;
+      box-shadow:0 4px 14px rgba(225,29,72,.35);letter-spacing:.2px">
+      ⬇ DOWNLOAD with All Downloader — choose format
+    </button>`;
+    bar.style.cssText = "display:block;width:100%;margin:8px 0 10px;z-index:2147483646;box-sizing:border-box";
+    bar.querySelector("#ad-bar-btn").onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openPanel();
+    };
+    return bar;
+  }
+
+  function placeBar(bar, anchor) {
+    if (anchor) {
+      bar.style.position = "";
+      bar.style.top = "";
+      bar.style.left = "";
+      bar.style.transform = "";
+      bar.style.width = "100%";
+      if (bar.parentElement !== anchor.parentElement || bar.nextSibling !== anchor) {
+        anchor.parentElement?.insertBefore(bar, anchor);
+      }
+      return;
+    }
+    if (!bar.isConnected) {
+      Object.assign(bar.style, {
+        position: "fixed",
+        top: "72px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "min(640px, 92vw)",
+        zIndex: "2147483646",
+      });
+      document.documentElement.appendChild(bar);
+    }
+  }
+
   function ensureBar() {
     if (!SITES.test(location.href)) {
       document.getElementById("ad-bar")?.remove();
@@ -179,38 +247,31 @@
       return;
     }
 
-    // YouTube: IDM-style bar directly above video info / under player
+    // YouTube: IDM-style bar under the player
     if (IS_YT.test(location.href)) {
       document.getElementById("ad-btn")?.remove();
       let bar = document.getElementById("ad-bar");
-      const anchor = findYtAnchor();
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.id = "ad-bar";
-        bar.innerHTML = `<button type="button" id="ad-bar-btn" style="
-          border:0;cursor:pointer;width:100%;padding:10px 14px;font-weight:800;font-size:14px;
-          font-family:Segoe UI,Arial,sans-serif;color:#fff;
-          background:linear-gradient(90deg,#e11d48,#be123c);border-radius:10px;
-          box-shadow:0 4px 14px rgba(225,29,72,.35);letter-spacing:.2px">
-          ⬇ DOWNLOAD with All Downloader — choose format
-        </button>`;
-        bar.style.cssText = "display:block;width:100%;margin:8px 0 10px;z-index:2147483646;box-sizing:border-box";
-        bar.querySelector("#ad-bar-btn").onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openPanel();
-        };
-      }
-      if (anchor) {
-        if (bar.parentElement !== anchor.parentElement || bar.nextSibling !== anchor) {
-          anchor.parentElement?.insertBefore(bar, anchor);
-        }
-      } else if (!bar.isConnected) {
-        // Fallback until YouTube DOM is ready
-        Object.assign(bar.style, {
-          position: "fixed", top: "72px", left: "50%", transform: "translateX(-50%)",
-          width: "min(640px, 92vw)", zIndex: "2147483646",
-        });
+      if (!bar) bar = makeDownloadBar();
+      placeBar(bar, findYtAnchor());
+      return;
+    }
+
+    // Dailymotion: always fixed top bar (SPA rebuilds eat in-page nodes)
+    if (IS_DM.test(location.href)) {
+      document.getElementById("ad-btn")?.remove();
+      let bar = document.getElementById("ad-bar");
+      if (!bar) bar = makeDownloadBar();
+      Object.assign(bar.style, {
+        position: "fixed",
+        top: "70px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "min(640px, 92vw)",
+        zIndex: "2147483646",
+        margin: "0",
+        display: "block",
+      });
+      if (!bar.isConnected || bar.parentElement !== document.documentElement) {
         document.documentElement.appendChild(bar);
       }
       return;
@@ -240,6 +301,7 @@
     }
   }
 
+  window.__allDownloaderEnsure = ensureBar;
   ensureBar();
   setInterval(ensureBar, 400);
   new MutationObserver(ensureBar).observe(document.documentElement, { childList: true, subtree: true });
