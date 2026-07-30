@@ -44,3 +44,14 @@ installer/redistrib/*.msi
 installer/redistrib/*.exe
 **/win-unpacked/
 **/app.asar
+
+# synced extras
+.venv/
+venv/
+output/
+*.db
+models/
+work/
+build/
+temp_audio/
+temp_subs/
